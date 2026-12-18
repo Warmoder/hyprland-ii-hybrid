@@ -1,0 +1,18 @@
+[Unit]
+Description=Glass & Blur Control Tray
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/glass-tray.py
+Restart=on-failure
+RestartSec=3
+LimitCORE=0
+
+[Install]
+WantedBy=graphical-session.target
