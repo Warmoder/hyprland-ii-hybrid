@@ -6,6 +6,68 @@ import subprocess
 import time
 
 
+from pathlib import Path
+
+WS_MODES_PATH = Path.home() / ".config/hypr/workspace-modes.json"
+
+
+def get_ws_mode(ws_name_or_id):
+    try:
+        if WS_MODES_PATH.is_file():
+            data = json.loads(WS_MODES_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data.get(str(ws_name_or_id), "tile")
+    except Exception:
+        pass
+    return "float" if str(ws_name_or_id) == "1" else "tile"
+
+
+def maybe_float_on_open(ctrl_sock_path, addr_hex, ws_name):
+    if not ws_name or ws_name.startswith("special:"):
+        return
+    if get_ws_mode(ws_name) != "float":
+        return
+    clients = hypr_sock_json(ctrl_sock_path, "j/clients")
+    if not isinstance(clients, list):
+        return
+    full_addr = f"0x{addr_hex}"
+    win = next((c for c in clients if c.get("address") == full_addr), None)
+    if not win or win.get("floating", False) or win.get("pinned", False):
+        return
+    if int(win.get("fullscreen") or 0) != 0 or int(win.get("fullscreenClient") or 0) != 0:
+        return
+    monitors = hypr_sock_json(ctrl_sock_path, "j/monitors")
+    if not isinstance(monitors, list) or not monitors:
+        return
+    mon_id = win.get("monitor")
+    mon = next((m for m in monitors if m.get("id") == mon_id), next((m for m in monitors if m.get("focused")), monitors[0]))
+    scale = float(mon.get("scale") or 1.0)
+    transform = int(mon.get("transform") or 0)
+    raw_w = mon["height"] if transform in (1, 3, 5, 7) else mon["width"]
+    raw_h = mon["width"] if transform in (1, 3, 5, 7) else mon["height"]
+    mon_w = raw_w / scale
+    mon_h = raw_h / scale
+    r_left, r_top, r_right, r_bot = mon.get("reserved", [0, 0, 0, 0])
+    ux = float(mon["x"]) + r_left
+    uy = float(mon["y"]) + r_top
+    uw = mon_w - r_left - r_right
+    uh = mon_h - r_top - r_bot
+
+    ws_id = (win.get("workspace") or {}).get("id")
+    float_count = sum(1 for c in clients if (c.get("workspace") or {}).get("id") == ws_id and c.get("floating", False) and c.get("address") != full_addr)
+    cw = max(520, round(uw * 0.72))
+    ch = max(380, round(uh * 0.76) - 30)
+    cx = round(ux + (uw - cw) / 2.0) + (float_count % 5) * 28
+    cy = round(uy + (uh - ch) / 2.0) + (float_count % 5) * 28
+
+    cmds = [
+        f'dispatch hl.dsp.window.float({{ action = "enable", window = "address:{full_addr}" }})',
+        f'dispatch hl.dsp.window.resize({{ x = {cw}, y = {ch}, relative = false, window = "address:{full_addr}" }})',
+        f'dispatch hl.dsp.window.move({{ x = {cx}, y = {cy}, relative = false, window = "address:{full_addr}" }})',
+    ]
+    subprocess.Popen(["hyprctl", "--batch", " ; ".join(cmds)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def get_socket2_path():
     xdg = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
     sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
@@ -149,6 +211,15 @@ def main():
                             current_layout = new_idx
                             if time.monotonic() >= ignore_layout_until and current_win:
                                 window_layouts[current_win] = new_idx
+                    elif line.startswith("openwindow>>"):
+                        parts = line.split(">>", 1)[1].split(",", 3)
+                        if len(parts) >= 2:
+                            o_addr = parts[0].strip()
+                            if o_addr.startswith("0x"):
+                                o_addr = o_addr[2:]
+                            o_ws = parts[1].strip()
+                            if o_addr:
+                                maybe_float_on_open(ctrl_sock_path, o_addr, o_ws)
                     elif line.startswith("closewindow>>"):
                         addr = line.split(">>", 1)[1].strip()
                         if addr.startswith("0x"):

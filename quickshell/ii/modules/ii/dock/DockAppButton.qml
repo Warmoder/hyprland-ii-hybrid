@@ -66,6 +66,10 @@ DockButton {
             root.desktopEntry?.execute();
             return;
         }
+        if (appToplevel.toplevels.length === 1 && root.appIsActive) {
+            Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/hypr-minimize.sh\""]);
+            return;
+        }
         lastFocused = (lastFocused + 1) % appToplevel.toplevels.length
         appToplevel.toplevels[lastFocused].activate()
     }

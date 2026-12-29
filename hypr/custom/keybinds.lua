@@ -5,9 +5,15 @@ hl.bind("CTRL+SUPER+ALT+Slash", hl.dsp.exec_cmd("xdg-open ~/.config/hypr/custom/
 hl.unbind("ALT + F4")
 hl.bind("ALT + F4", hl.dsp.window.close(), { description = "Window: Close (Alt+F4)" })
 
--- Windows/Ubuntu Alt+Tab window switching
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next(), { description = "Window: Next window (Alt+Tab)" })
-hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next("prev"), { description = "Window: Previous window" })
+-- Visual Alt+Tab window switcher (with live previews & minimized windows)
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("qs -c ii ipc call altTab next"), { description = "Window: Visual Alt+Tab" })
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("qs -c ii ipc call altTab prev"), { description = "Window: Visual Alt+Shift+Tab" })
+
+-- Win11 Snap Layouts & Hybrid Workspace Mode & Show Desktop
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("qs -c ii ipc call snapLayouts toggle"), { description = "Window: Snap Layouts menu" })
+hl.bind("SUPER + ALT + T", hl.dsp.exec_cmd(HOME .. "/.local/bin/hypr-ws-mode.py toggle"), { description = "Workspace: Toggle Float/Tile mode" })
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd(HOME .. "/.local/bin/hypr-show-desktop.sh"), { description = "Window: Show Desktop (minimize/restore all)" })
+hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd(HOME .. "/.local/bin/hypr-pin.sh"), { description = "Window: Pin Always-on-Top" })
 
 -- F11 Fullscreen
 hl.bind("F11", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Window: Fullscreen (F11)" })
@@ -67,6 +73,9 @@ hl.bind("ALT + Print", hl.dsp.exec_cmd(HOME .. "/.local/bin/screenshot.sh window
 -- Print -> Fullscreen screenshot (clipboard + ~/Pictures/Screenshots + notification)
 hl.unbind("Print")
 hl.bind("Print", hl.dsp.exec_cmd(HOME .. "/.local/bin/screenshot.sh full"), { locked = true, description = "Utilities: Fullscreen screenshot >> clipboard & file" })
+
+-- Clear entire clipboard (active Wayland clipboard + cliphist history + Quickshell)
+hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd(HOME .. "/.local/bin/clear-clipboard.sh"), { description = "Utilities: Clear entire clipboard" })
 
 -- Dock Apps (Win+1..9 launches/focuses pinned Dock app; Ctrl+Win+1..9 switches workspace)
 do

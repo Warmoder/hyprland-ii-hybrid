@@ -130,7 +130,7 @@ Scope {
                                 StyledText {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: searchInput.text.length === 0
-                                    text: "Пошук програм (ПКМ по іконці — закріпити в доку)..."
+                                    text: Translation.tr("Search apps (Right-click to pin to dock)...")
                                     color: Appearance.colors.colSubtext
                                     font.pixelSize: Appearance.font.pixelSize.small
                                 }

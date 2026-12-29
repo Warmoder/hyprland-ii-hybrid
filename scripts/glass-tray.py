@@ -189,35 +189,25 @@ BLUR_VARIANT_NAMES = {
 
 # (label, variant_id, subblock, sub_updates, clarity_tag, speed_tag)
 BLUR_VARIANTS = [
-    ("Kawase · Класичний (найлегший) ★", 0, None, {}, None, None),
-    ("❄️ Frost · Кришталевий іній ★", 1, "glass", {"refraction": "14", "size": "32", "roughness": "0.80"}, None, None),
-    ("🪟 Aero Acrylic · Лінза + матовість", 8, "acrylic", {"refraction": "18", "bulb": "40", "clarity": "0.12", "aberration": "0.024", "tint": '"rgba(12182640)"'}, 0.12, None),
-    ("🪟 Aero Clear · Легка лінза (clarity 0.24)", 8, "acrylic", {"refraction": "22", "bulb": "44", "clarity": "0.24", "aberration": "0.030", "tint": '"rgba(161e2e36)"'}, 0.24, None),
-    ("🔷 Prism · Призматичне скло", 6, "glass", {"refraction": "20", "size": "48", "roughness": "1.00"}, None, None),
-    ("🌈 Haze · Перламутровий перелив Aero", 10, "haze", {"intensity": "0.38", "iridescence": "0.75"}, None, None),
-    ("🌌 Aurora Static · Полярне сяйво (0% GPU)", 9, "aurora", {"speed": "0", "intensity": "0.35"}, None, 0.0),
-    ("💧 Ripple · Хвилі скла при кліку", 2, None, {}, None, None),
-    ("🌊 Water · Реакція води на курсор (GPU!)", 4, None, {}, None, None),
-    ("🌧️ Drops · Краплі на склі (GPU!)", 3, None, {}, None, None),
-    ("🔥 Heat Shimmer · Тепле марево (GPU!)", 7, None, {}, None, None),
-    ("⚡ Aurora Live · Живе сяйво (GPU!)", 9, "aurora", {"speed": "1", "intensity": "0.35"}, None, 1.0),
+    ("Kawase · Класичне матове скло (найшвидший) ★", 0, None, {}, None, None),
+    ("Frost · Тонкий кришталь (оптимізований)", 1, "glass", {"refraction": "8", "size": "18", "roughness": "0.65"}, None, None),
+    ("Acrylic · Гладке скло (без спотворень)", 8, "acrylic", {"refraction": "8", "bulb": "18", "clarity": "0.18", "aberration": "0.000", "tint": '"rgba(14182230)"'}, 0.18, None),
+    ("Aurora Static · М'який відтінок (0% idle GPU)", 9, "aurora", {"speed": "0", "intensity": "0.22"}, None, 0.0),
 ]
 
 # (label, enabled, range, render_power, color, color_inactive)
 GLOW_PRESETS = [
-    ("○ Вимкнено", False, 12, 3, '"rgba(d8f0ff48)"', '"rgba(ffffff18)"'),
-    ("❄️ Льодяний Aero · М'який ★", True, 12, 3, '"rgba(d8f0ff48)"', '"rgba(ffffff18)"'),
-    ("🪟 Windows 7 Aero · Блакитний", True, 14, 3, '{ colors = { "rgba(dceeff5e)", "rgba(56b6ff6e)" }, angle = 45 }', '"rgba(9ad0ff1f)"'),
-    ("💎 Білий глянець · Кришталь", True, 10, 3, '"rgba(ffffff52)"', '"rgba(ffffff18)"'),
-    ("🌌 Аврора · Бірюза ↔ Фіолет", True, 14, 3, '{ colors = { "rgba(46f2c060)", "rgba(8c63ff66)" }, angle = 45 }', '"rgba(ffffff1a)"'),
-    ("🌅 Теплий бурштин", True, 12, 3, '"rgba(ffd38a55)"', '"rgba(ffffff18)"'),
+    ("○ Вимкнено (0% GPU) ★", False, 10, 3, '"rgba(d8f0ff38)"', '"rgba(ffffff14)"'),
+    ("💎 Тонкий білий контур", True, 8, 3, '"rgba(ffffff40)"', '"rgba(ffffff14)"'),
+    ("❄️ Холодний лід", True, 10, 3, '"rgba(cfe8ff44)"', '"rgba(ffffff14)"'),
+    ("🌌 Бірюзовий акцент", True, 10, 3, '{ colors = { "rgba(34d39948)", "rgba(60a5fa48)" }, angle = 45 }', '"rgba(ffffff14)"'),
 ]
 
 # (label, style_key, active_border_or_none, inactive_border_or_none)
 BORDER_STYLE_PRESETS = [
     ("🎨 Стандарт · Тема шпалер", "theme", None, None),
-    ("🪟 Льодяне Aero-скло ★", "aero-ice", '{ colors = { "rgba(eef8ffaa)", "rgba(74c0ff66)" }, angle = 45 }', '"rgba(ffffff24)"'),
     ("💎 Білий кристал", "crystal", '{ colors = { "rgba(ffffff88)", "rgba(ffffff2e)" }, angle = 135 }', '"rgba(ffffff1a)"'),
+    ("❄️ Холодний метал", "cold-metal", '{ colors = { "rgba(cfe8ff88)", "rgba(60a5fa55)" }, angle = 45 }', '"rgba(ffffff1e)"'),
     ("🌌 Неон Аврора", "aurora", '{ colors = { "rgba(45f0b888)", "rgba(8a63ff77)" }, angle = 45 }', '"rgba(ffffff22)"'),
 ]
 
@@ -225,22 +215,13 @@ BORDER_STYLE_PRESETS = [
 # (label, panel_pct, content_tr, win_pct, blur_preset, rounding, scope, aero_cfg)
 # aero_cfg: (variant, glow_enabled, glow_range, glow_color, border_style_key, border_size) | None
 QUICK_PROFILES = [
-    ("👻  0 · Привид / Екстрим (панелі 8% · вікна 25% · 8/2)", 8, 0.86, 25, BLUR_PRESETS[3], 18, "all", None),
-    ("░░░░░  1 · Фул скло (панелі 12% · вікна 55% · 6/2)", 12, 0.85, 55, BLUR_PRESETS[2], 18, "all", None),
-    ("▓░░░░  2 · Чуть щільніше (панелі 22% · вікна 66% · 6/2)", 22, 0.82, 66, BLUR_PRESETS[2], 18, "all", None),
-    ("▓░░░░  3 · Ще чуть (панелі 30% · вікна 74% · 8/2)", 30, 0.80, 74, BLUR_PRESETS[3], 18, "all", None),
-    ("▓▓░░░  4 · Половина (панелі 50% · вікна 78% · 8/2)", 50, 0.74, 78, BLUR_PRESETS[3], 16, "all", None),
-    ("▓▓▓░░  5 · Чуть більше (панелі 62% · вікна 80% · 10/2)", 62, 0.71, 80, BLUR_PRESETS[4], 16, "all", None),
-    ("▓▓▓▓░  6 · Як Ubuntu 82% ★ (панелі 35% · вікна 82% · 8/2)", 35, 0.78, 82, BLUR_PRESETS[3], 18, "all", None),
-    ("▓▓▓▓░  7 · Всюди 82% (панелі 82% · вікна 82% · 10/2)", 82, 0.66, 82, BLUR_PRESETS[4], 16, "all", None),
-    ("▓▓▓▓░  8 · Ще чуть більше (панелі 72% · вікна 90% · 10/2)", 72, 0.69, 90, BLUR_PRESETS[4], 14, "all", None),
-    ("▓▓▓▓▓  9 · Майже суцільне (панелі 92% · вікна 94% · 5/1)", 92, 0.58, 94, BLUR_PRESETS[1], 12, "all", None),
-    ("█████ 10 · Суцільний 100% (без скла й блюру)", 100, 0.48, 100, BLUR_PRESETS[11], 12, "panels-only", (0, False, 12, '"rgba(d8f0ff48)"', "theme", 0)),
-    ("⚡ Без блюру (панелі 35% · вікна 82% · макс. FPS)", 35, 0.78, 82, BLUR_PRESETS[11], 18, "panels-only", (0, False, 12, '"rgba(d8f0ff48)"', "theme", None)),
-    ("🪟 Aero 7 · Мінімум (панелі 8% · вікна 84% · Acrylic)", 8, 0.85, 84, BLUR_PRESETS[3], 18, "all", (8, False, 12, '"rgba(d8f0ff52)"', "aero-ice", 1)),
-    ("❄️ Frost Ice · Мінімум (панелі 5% · вікна 84% · Frost)", 5, 0.88, 84, BLUR_PRESETS[3], 18, "all", (1, False, 12, '"rgba(d8f0ff48)"', "theme", 0)),
-    ("🪟 Aero 11 · Ubuntu (панелі 35% · вікна 86% · Acrylic)", 35, 0.78, 86, BLUR_PRESETS[3], 18, "all", (8, False, 12, '"rgba(d8f0ff48)"', "crystal", 1)),
-    ("🌈 Aero Pearl · Перламутр (панелі 12% · вікна 85% · Haze)", 12, 0.84, 85, BLUR_PRESETS[3], 18, "all", (10, False, 14, '{ colors = { "rgba(dceeff5e)", "rgba(56b6ff6e)" }, angle = 45 }', "crystal", 1)),
+    ("💎 Кришталь 15% (панелі 12% · вікна 60% · 6/2 xray)", 12, 0.85, 60, BLUR_PRESETS[2], 18, "all", None),
+    ("✨ Легке скло 35% ★ (панелі 35% · вікна 82% · 8/2 xray)", 35, 0.78, 82, BLUR_PRESETS[3], 18, "all", None),
+    ("🌗 Збалансоване 60% (панелі 58% · вікна 86% · 8/2 xray)", 58, 0.72, 86, BLUR_PRESETS[3], 16, "all", None),
+    ("🌑 Щільне темне 82% ★ (панелі 82% · вікна 90% · 10/2 xray)", 82, 0.66, 90, BLUR_PRESETS[4], 16, "all", None),
+    ("🪟 Гладкий Acrylic (панелі 35% · вікна 85% · Acrylic xray)", 35, 0.78, 85, BLUR_PRESETS[3], 18, "all", (8, False, 10, '"rgba(d8f0ff38)"', "crystal", 1)),
+    ("⬛ Суцільне 100% (без прозорості й блюру)", 100, 0.48, 100, BLUR_PRESETS[11], 12, "panels-only", (0, False, 10, '"rgba(d8f0ff38)"', "theme", 0)),
+    ("⚡ Еко 0% GPU (прозорість без блюру — макс. батарея)", 35, 0.78, 82, BLUR_PRESETS[11], 18, "panels-only", (0, False, 10, '"rgba(d8f0ff38)"', "theme", None)),
 ]
 
 
@@ -423,6 +404,13 @@ def _norm_lua_expr(expr: str) -> str:
     return re.sub(r"\s+", "", expr.strip().lower())
 
 
+def _parse_rgba_alpha_pct(val: str, default: int = 60) -> int:
+    m = re.search(r"rgba\([0-9a-fA-F]{6}([0-9a-fA-F]{2})\)", str(val))
+    if not m:
+        return default
+    return round(int(m.group(1), 16) / 255.0 * 100)
+
+
 def read_state() -> dict:
     general_text = HYPR_GENERAL.read_text(encoding="utf-8") if HYPR_GENERAL.is_file() else ""
 
@@ -508,6 +496,8 @@ def read_state() -> dict:
         "animations_enabled": as_bool(anim_vals, "enabled", True),
         "hyprbars_enabled": as_bool(bars_vals, "enabled", True),
         "hyprbars_blur": as_bool(bars_vals, "bar_blur", True),
+        "hyprbars_blur_pct": max(0, min(100, as_int(bars_vals, "bar_blur_pct", 85 if as_bool(bars_vals, "bar_blur", True) else 0))),
+        "hyprbars_opacity": _parse_rgba_alpha_pct(bars_vals.get("bar_color", '"rgba(18192099)"'), 60),
         "bar_floating": int(bar_cfg.get("cornerStyle", 0)) == 1,
         "bar_bottom": bool(bar_cfg.get("bottom", False)),
         "bar_borderless": bool(bar_cfg.get("borderless", False)),
@@ -731,7 +721,7 @@ class GlassSlidersWindow(QWidget):
         top_bar.addWidget(header)
         top_bar.addStretch()
         self.cmb_quick = self._make_combo(
-            [("— Обрати готовий пресет (усі 16) —", -1)] + [(p[0], idx) for idx, p in enumerate(QUICK_PROFILES)],
+            [("— Обрати готовий пресет —", -1)] + [(p[0], idx) for idx, p in enumerate(QUICK_PROFILES)],
             self._on_quick_combo,
             min_width=290,
         )
@@ -740,19 +730,19 @@ class GlassSlidersWindow(QWidget):
 
         self.tabs = QTabWidget()
         self.tabs.addTab(self._build_opacity_blur_tab(), "Прозорість і Блюр")
-        self.tabs.addTab(self._build_aero_windows_tab(), "Скло, Aero та Вікна")
+        self.tabs.addTab(self._build_aero_windows_tab(), "Вікна, Заголовки та Шейдери")
         self.tabs.addTab(self._build_shell_sys_tab(), "Панелі, Док і Система")
         root.addWidget(self.tabs, 1)
 
         quick_row = QHBoxLayout()
         quick_row.setSpacing(6)
         for label, prof_idx in [
-            ("👻 Привид", 0),
-            ("Фул скло", 1),
-            ("Половина", 4),
-            ("82% Ubuntu", 6),
-            ("🪟 Aero 7", 12),
-            ("100%", 10),
+            ("💎 Кришталь", 0),
+            ("✨ Легке 35%", 1),
+            ("🌗 Баланс 60%", 2),
+            ("🌑 Щільне 82%", 3),
+            ("🪟 Acrylic", 4),
+            ("⚡ Еко 0% GPU", 6),
         ]:
             btn = QPushButton(label)
             btn.clicked.connect(lambda _=False, idx=prof_idx: self._pick_quick(idx))
@@ -828,9 +818,9 @@ class GlassSlidersWindow(QWidget):
         self.cmb_border_style = self._make_combo(
             [(b[0], idx) for idx, b in enumerate(BORDER_STYLE_PRESETS)], self._on_border_style_combo
         )
-        combos.addWidget(QLabel("Стиль скла (Aero / Shaders):"), 0, 0)
+        combos.addWidget(QLabel("Шейдер скла:"), 0, 0)
         combos.addWidget(self.cmb_variant, 0, 1)
-        combos.addWidget(QLabel("Світіння країв (Aero Glow):"), 1, 0)
+        combos.addWidget(QLabel("Підсвітка країв (Glow):"), 1, 0)
         combos.addWidget(self.cmb_glow, 1, 1)
         combos.addWidget(QLabel("Стиль рамки вікон:"), 2, 0)
         combos.addWidget(self.cmb_border_style, 2, 1)
@@ -845,12 +835,14 @@ class GlassSlidersWindow(QWidget):
         self.sl_noise, _ = self._add_slider(left_col, "Фактура / Зерно (Noise)", 0, 50, lambda v: f"{v / 1000.0:.3f}", self._on_hypr)
         self.sl_round, _ = self._add_slider(left_col, "Округлення кутів", 0, 28, lambda v: f"{v} px", self._on_hypr)
         self.sl_border, _ = self._add_slider(left_col, "Товщина рамки (Border)", 0, 4, lambda v: f"{v} px", self._on_hypr)
+        self.sl_gi, _ = self._add_slider(left_col, "Відступ всередині (Gaps In)", 0, 16, lambda v: f"{v} px", self._on_hypr)
         left_col.addStretch()
 
         right_col = QVBoxLayout()
         right_col.setSpacing(4)
-        self.sl_gi, _ = self._add_slider(right_col, "Відступ всередині (Gaps In)", 0, 16, lambda v: f"{v} px", self._on_hypr)
         self.sl_go, _ = self._add_slider(right_col, "Відступ зовні (Gaps Out)", 0, 20, lambda v: f"{v} px", self._on_hypr)
+        self.sl_bar_op, _ = self._add_slider(right_col, "Прозорість заголовків (Hyprbars)", 0, 100, lambda v: f"{v}%", self._on_hypr)
+        self.sl_bar_blur, _ = self._add_slider(right_col, "Блюр заголовків (Hyprbars)", 0, 100, lambda v: "Вимк." if v == 0 else f"{v}%", self._on_hypr)
         right_col.addStretch()
 
         cols.addLayout(left_col, 1)
@@ -863,11 +855,9 @@ class GlassSlidersWindow(QWidget):
         self.cb_shadow = self._make_check("Тіні вікон (Shadow)", lambda: self._run_tray(self.tray.toggle_shadow))
         self.cb_anim = self._make_check("Анімації (Animations)", lambda: self._run_tray(self.tray.toggle_animations))
         self.cb_bars = self._make_check("Заголовки вікон (Hyprbars)", lambda: self._run_tray(self.tray.toggle_hyprbars))
-        self.cb_bars_blur = self._make_check("Скляний блюр заголовків", lambda: self._run_tray(self.tray.toggle_hyprbars_blur))
         flags.addWidget(self.cb_shadow, 0, 0)
         flags.addWidget(self.cb_anim, 0, 1)
         flags.addWidget(self.cb_bars, 1, 0)
-        flags.addWidget(self.cb_bars_blur, 1, 1)
         outer.addLayout(flags)
         return tab
 
@@ -1011,6 +1001,8 @@ class GlassSlidersWindow(QWidget):
         self._set_slider(self.sl_round, st["rounding"])
         self._set_slider(self.sl_gi, st["gaps_in"])
         self._set_slider(self.sl_go, st["gaps_out"])
+        self._set_slider(self.sl_bar_op, st["hyprbars_opacity"])
+        self._set_slider(self.sl_bar_blur, st["hyprbars_blur_pct"])
         self._set_slider(self.sl_border, st["border_size"])
         for sl, lbl, fmt in self._slider_specs:
             lbl.setText(fmt(sl.value()))
@@ -1022,7 +1014,6 @@ class GlassSlidersWindow(QWidget):
         self.cb_shadow.setChecked(st["shadow_enabled"])
         self.cb_anim.setChecked(st["animations_enabled"])
         self.cb_bars.setChecked(st["hyprbars_enabled"])
-        self.cb_bars_blur.setChecked(st["hyprbars_blur"])
         self.cb_bar_float.setChecked(st["bar_floating"])
         self.cb_bar_bottom.setChecked(st["bar_bottom"])
         self.cb_bar_borderless.setChecked(st["bar_borderless"])
@@ -1066,6 +1057,7 @@ class GlassSlidersWindow(QWidget):
 
     def _commit_hypr(self) -> None:
         self.tray._write_window_opacity(self.sl_win.value(), self.sl_gap.value())
+        self.tray._write_hyprbars_style(self.sl_bar_op.value(), self.sl_bar_blur.value())
         self.tray._write_blur(
             self.cb_blur.isChecked(),
             self.sl_size.value(),
@@ -1186,9 +1178,9 @@ class GlassTray(QSystemTrayIcon):
         self.menu.addAction(self.act_sys)
         self.menu.addSeparator()
 
-        quick_menu = self.menu.addMenu("⚡ Пресети скла (Фул → 100% / Aero)")
+        quick_menu = self.menu.addMenu("⚡ Пресети скла (Оптимізовані)")
         for idx, prof in enumerate(QUICK_PROFILES):
-            if idx in (10, 12):
+            if idx == 5:
                 quick_menu.addSeparator()
             act = QAction(prof[0], quick_menu)
             act.setCheckable(True)
@@ -1253,10 +1245,8 @@ class GlassTray(QSystemTrayIcon):
             blur_menu.addAction(act)
             self.blur_actions.append((preset, act))
         blur_menu.addSeparator()
-        variant_sub = blur_menu.addMenu("🪟 Стиль скла (Aero / Shaders)")
+        variant_sub = blur_menu.addMenu("🪟 Шейдер скла (Оптимізовані)")
         for idx, v_preset in enumerate(BLUR_VARIANTS):
-            if idx in (7, 8):
-                variant_sub.addSeparator()
             v_lbl, v_id, v_sub, v_upd, *_tags = v_preset
             act = QAction(v_lbl, variant_sub)
             act.setCheckable(True)
@@ -1371,12 +1361,25 @@ class GlassTray(QSystemTrayIcon):
         self.act_hyprbars.triggered.connect(self.toggle_hyprbars)
         fx_menu.addAction(self.act_hyprbars)
 
-        self.act_hyprbars_blur = QAction("Скляний блюр заголовків (Hyprbars Blur)", fx_menu)
-        self.act_hyprbars_blur.setCheckable(True)
-        self.act_hyprbars_blur.triggered.connect(self.toggle_hyprbars_blur)
-        fx_menu.addAction(self.act_hyprbars_blur)
+        bars_blur_menu = fx_menu.addMenu("Блюр заголовків (Hyprbars)")
+        for pct in (0, 35, 65, 85, 100):
+            act = QAction("Вимкнено (0%)" if pct == 0 else f"{pct}%", bars_blur_menu)
+            act.triggered.connect(lambda _c=False, p=pct: self.set_hyprbars_blur(p))
+            bars_blur_menu.addAction(act)
+
+        bars_op_menu = fx_menu.addMenu("Прозорість заголовків (Hyprbars)")
+        for pct in (25, 45, 60, 85, 100):
+            act = QAction(f"{pct}%", bars_op_menu)
+            act.triggered.connect(lambda _c=False, p=pct: self.set_hyprbars_opacity(p))
+            bars_op_menu.addAction(act)
 
         shell_menu = self.menu.addMenu("🧩 Панелі і Док (Quickshell)")
+        lang_menu = shell_menu.addMenu("🌐 Мова інтерфейсу (Quickshell)")
+        for lbl, code in (("Українська (uk_UA)", "uk_UA"), ("English (en_US)", "en_US"), ("Авто (System)", "auto")):
+            act = QAction(lbl, lang_menu)
+            act.triggered.connect(lambda _c=False, c=code: self.set_ui_language(c))
+            lang_menu.addAction(act)
+        shell_menu.addSeparator()
         self.act_bar_float = QAction("Топ-бар: плаваючий (Floating)", shell_menu)
         self.act_bar_float.setCheckable(True)
         self.act_bar_float.triggered.connect(self.toggle_bar_float)
@@ -1518,7 +1521,6 @@ class GlassTray(QSystemTrayIcon):
         self.act_shadow.setChecked(st["shadow_enabled"])
         self.act_animations.setChecked(st["animations_enabled"])
         self.act_hyprbars.setChecked(st["hyprbars_enabled"])
-        self.act_hyprbars_blur.setChecked(st["hyprbars_blur"])
         self.act_crisp_apps.setChecked(st["crisp_apps"])
         self.act_bar_float.setChecked(st["bar_floating"])
         self.act_bar_bottom.setChecked(st["bar_bottom"])
@@ -1846,17 +1848,38 @@ class GlassTray(QSystemTrayIcon):
     def toggle_hyprbars(self) -> None:
         self._toggle_lua_bool("hyprbars", "enabled", "hyprbars_enabled")
 
-    def toggle_hyprbars_blur(self) -> None:
-        st = read_state()
-        new_blur = not st["hyprbars_blur"]
+    def _write_hyprbars_style(self, opacity_pct: int, blur_pct: int) -> None:
+        alpha = max(0, min(255, round(max(0, min(100, opacity_pct)) / 100.0 * 255)))
+        bpct = max(0, min(100, blur_pct))
+        b_en = "true" if bpct > 0 else "false"
         patch_lua_block_file(
             HYPR_GENERAL,
             "hyprbars",
             {
-                "bar_blur": "true" if new_blur else "false",
-                "bar_color": '"rgba(14141955)"' if new_blur else '"rgba(141419e6)"',
+                "bar_color": f'"rgba(181920{alpha:02x})"',
+                "bar_blur": b_en,
+                "bar_blur_pct": str(bpct),
             },
         )
+        subprocess.run(
+            [
+                "hyprctl",
+                "--batch",
+                f"keyword plugin:hyprbars:bar_color rgba(181920{alpha:02x}) ; keyword plugin:hyprbars:bar_blur {b_en} ; keyword plugin:hyprbars:bar_blur_pct {bpct}",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    def set_hyprbars_opacity(self, pct: int) -> None:
+        st = read_state()
+        self._write_hyprbars_style(pct, st["hyprbars_blur_pct"])
+        reload_hyprland()
+        self.refresh_state()
+
+    def set_hyprbars_blur(self, pct: int) -> None:
+        st = read_state()
+        self._write_hyprbars_style(st["hyprbars_opacity"], pct)
         reload_hyprland()
         self.refresh_state()
 
@@ -1878,6 +1901,12 @@ class GlassTray(QSystemTrayIcon):
         cfg = read_json(II_CONFIG)
         sec = cfg.setdefault(section, {})
         sec[key] = not bool(sec.get(key, False))
+        write_json(II_CONFIG, cfg)
+        self.refresh_state()
+
+    def set_ui_language(self, lang_code: str) -> None:
+        cfg = read_json(II_CONFIG)
+        cfg.setdefault("language", {})["ui"] = lang_code
         write_json(II_CONFIG, cfg)
         self.refresh_state()
 

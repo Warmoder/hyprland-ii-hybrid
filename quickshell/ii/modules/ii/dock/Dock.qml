@@ -139,6 +139,20 @@ Scope { // Scope
                                     color: Appearance.colors.colOnLayer0
                                 }
                             }
+                            DockSeparator {}
+                            DockButton {
+                                Layout.fillHeight: true
+                                onClicked: Quickshell.execDetached(["bash", "-c", "\"$HOME/.local/bin/hypr-show-desktop.sh\""])
+                                topInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
+                                bottomInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
+                                contentItem: MaterialSymbol {
+                                    anchors.fill: parent
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.pixelSize: parent.width / 2
+                                    text: "desktop_windows"
+                                    color: Appearance.colors.colOnLayer0
+                                }
+                            }
                         }
                     }
                 }

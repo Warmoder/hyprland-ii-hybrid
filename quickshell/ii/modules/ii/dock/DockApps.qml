@@ -272,6 +272,17 @@ Item {
                 TaskbarApps.movePin(targetAppId, -1);
             } else if (actionId === "right") {
                 TaskbarApps.movePin(targetAppId, 1);
+            } else if (actionId === "minimize") {
+                const cmds = [];
+                for (const tl of targetToplevels) {
+                    const addr = tl?.HyprlandToplevel?.address;
+                    if (addr) {
+                        cmds.push(`dispatch hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:0x${addr}" })`);
+                    }
+                }
+                if (cmds.length > 0) {
+                    Quickshell.execDetached(["hyprctl", "--batch", cmds.join(" ; ")]);
+                }
             } else if (actionId === "close") {
                 for (const tl of targetToplevels) {
                     tl?.close();
@@ -334,31 +345,37 @@ Item {
                                 id: "launch",
                                 shown: contextMenuPopup.targetEntry !== null && contextMenuPopup.targetEntry !== undefined,
                                 icon: "open_in_new",
-                                label: "Нове вікно"
+                                label: Translation.tr("New window")
+                            },
+                            {
+                                id: "minimize",
+                                shown: contextMenuPopup.targetToplevels.length > 0,
+                                icon: "minimize",
+                                label: Translation.tr("Minimize")
                             },
                             {
                                 id: "pin",
                                 shown: true,
                                 icon: contextMenuPopup.isPinned ? "keep_off" : "keep",
-                                label: contextMenuPopup.isPinned ? "Відкріпити з доку" : "Закріпити в доку"
+                                label: contextMenuPopup.isPinned ? Translation.tr("Unpin from dock") : Translation.tr("Pin to dock")
                             },
                             {
                                 id: "left",
                                 shown: contextMenuPopup.isPinned && contextMenuPopup.pinIdx > 0,
                                 icon: "arrow_back",
-                                label: "Зсунути ліворуч"
+                                label: Translation.tr("Move left")
                             },
                             {
                                 id: "right",
                                 shown: contextMenuPopup.isPinned && contextMenuPopup.pinIdx >= 0 && contextMenuPopup.pinIdx < contextMenuPopup.pinCount - 1,
                                 icon: "arrow_forward",
-                                label: "Зсунути праворуч"
+                                label: Translation.tr("Move right")
                             },
                             {
                                 id: "close",
                                 shown: contextMenuPopup.targetToplevels.length > 0,
                                 icon: "close",
-                                label: contextMenuPopup.targetToplevels.length > 1 ? "Закрити всі вікна" : "Закрити вікно"
+                                label: contextMenuPopup.targetToplevels.length > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window")
                             }
                         ]
                         delegate: RippleButton {

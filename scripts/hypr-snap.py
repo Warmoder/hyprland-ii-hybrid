@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from typing import Any
 
 
@@ -148,9 +149,28 @@ def compute_slots(
     cx = round(ux + (uw - cw) / 2.0)
     cy = round(uy + (uh - ch) / 2.0)
 
+    w70 = round((x1 - x0 - gir) * 0.70)
+    w30 = round((x1 - x0 - gir) - w70)
+    r30_x0 = round(x0 + w70 + gir)
+    r70_x0 = round(x0 + w30 + gir)
+
+    third_w = round((x1 - x0 - 2 * gir) / 3.0)
+    t2_x0 = round(x0 + third_w + gir)
+    t3_x0 = round(t2_x0 + third_w + gir)
+    t3_w = round(x1) - t3_x0
+
     return {
         "left": (lx0, full_y, lx1 - lx0, full_h),
         "right": (rx0, full_y, rx1 - rx0, full_h),
+        "left-70": (lx0, full_y, w70, full_h),
+        "right-30": (r30_x0, full_y, w30, full_h),
+        "left-30": (lx0, full_y, w30, full_h),
+        "right-70": (r70_x0, full_y, w70, full_h),
+        "third-left": (lx0, full_y, third_w, full_h),
+        "third-center": (t2_x0, full_y, third_w, full_h),
+        "third-right": (t3_x0, full_y, t3_w, full_h),
+        "two-thirds-left": (lx0, full_y, round(t3_x0 - gir - lx0), full_h),
+        "two-thirds-right": (t2_x0, full_y, round(x1 - t2_x0), full_h),
         "top": (full_x, ty0, full_w, ty1 - ty0),
         "bottom": (full_x, by0, full_w, by1 - by0),
         "top-left": (lx0, ty0, lx1 - lx0, ty1 - ty0),
@@ -342,6 +362,22 @@ def main() -> None:
                 if c_addr:
                     cmds.extend(set_tiled_state(c_addr, c))
         hypr_batch_dispatch(cmds)
+        return
+
+    if action in ("tile-left", "tile-right"):
+        hypr_batch_dispatch(set_tiled_state(addr, win))
+        time.sleep(0.06)
+        try:
+            new_win = json.loads(subprocess.check_output(["hyprctl", "-j", "activewindow"], text=True))
+            if new_win.get("address") == addr and not new_win.get("floating", False):
+                mid_x = float(mon["x"]) + float(mon.get("width", 1920)) / float(mon.get("scale") or 1.0) / 2.0
+                win_cx = float(new_win["at"][0]) + float(new_win["size"][0]) / 2.0
+                if action == "tile-left" and win_cx > mid_x:
+                    hypr_batch_dispatch([f'dispatch hl.dsp.window.swap({{ direction = "l", window = "address:{addr}" }})'])
+                elif action == "tile-right" and win_cx < mid_x:
+                    hypr_batch_dispatch([f'dispatch hl.dsp.window.swap({{ direction = "r", window = "address:{addr}" }})'])
+        except Exception:
+            pass
         return
 
     if action == "titlebar-toggle":

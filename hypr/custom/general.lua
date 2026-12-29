@@ -138,20 +138,21 @@ end)
 -- })
 
 pcall(function()
-    hl.plugin.load("/usr/lib/libhyprbars.so")
+    hl.plugin.load(HOME .. "/.local/lib/libhyprbars.so")
     hl.config({
         plugin = {
             hyprbars = {
                 enabled = true,
-                bar_height = 32,
-                bar_color = "rgba(14141955)",
+                bar_height = 30,
+                bar_color = "rgba(18192099)",
                 bar_blur = true,
+                bar_blur_pct = 85,
                 ["col.text"] = "rgba(f5f5f5ff)",
-                bar_text_size = 12,
+                bar_text_size = 11,
                 bar_text_font = "Ubuntu",
                 bar_text_align = "center",
                 bar_buttons_alignment = "right",
-                bar_button_padding = 7,
+                bar_button_padding = 6,
                 bar_padding = 10,
                 bar_precedence_over_border = false,
                 bar_part_of_window = true,
@@ -161,37 +162,45 @@ pcall(function()
     })
 
     if hl.plugin and hl.plugin.hyprbars then
-        -- Close button (Red)
+        -- Close button (Subtle Red Glass Pill)
         hl.plugin.hyprbars.add_button({
-            bg_color = "rgba(ff5f57ff)",
-            fg_color = "rgba(4a0000ff)",
-            size = 22,
+            bg_color = "rgba(e0525244)",
+            fg_color = "rgba(ffd6d6ff)",
+            size = 20,
             icon = "✕",
             action = "hyprctl dispatch 'hl.dsp.window.close()'",
         })
-        -- Maximize/Restore button (Green)
+        -- Maximize/Restore button (Subtle Glass Pill)
         hl.plugin.hyprbars.add_button({
-            bg_color = "rgba(27c93fff)",
-            fg_color = "rgba(003300ff)",
-            size = 22,
-            icon = "⛶",
+            bg_color = "rgba(ffffff18)",
+            fg_color = "rgba(eceff4ff)",
+            size = 20,
+            icon = "□",
             action = HOME .. "/.local/bin/hypr-titlebar-toggle.sh",
         })
-        -- Minimize button (Yellow)
+        -- Minimize button (Subtle Glass Pill)
         hl.plugin.hyprbars.add_button({
-            bg_color = "rgba(ffbd2eff)",
-            fg_color = "rgba(4a3500ff)",
-            size = 22,
+            bg_color = "rgba(ffffff18)",
+            fg_color = "rgba(eceff4ff)",
+            size = 20,
             icon = "─",
             action = HOME .. "/.local/bin/hypr-minimize.sh",
         })
-        -- Tile/Float toggle button (Mint/Cyan)
+        -- Tile/Float toggle button (Subtle Teal Glass Pill)
         hl.plugin.hyprbars.add_button({
-            bg_color = "rgba(34d399ff)",
-            fg_color = "rgba(022c22ff)",
-            size = 22,
+            bg_color = "rgba(34d39933)",
+            fg_color = "rgba(a7f3d0ff)",
+            size = 20,
             icon = "⊞",
             action = HOME .. "/.local/bin/hypr-snap.py tile-toggle",
+        })
+        -- Pin Always-on-Top button (Subtle Blue Glass Pill)
+        hl.plugin.hyprbars.add_button({
+            bg_color = "rgba(60a5fa33)",
+            fg_color = "rgba(bfdbfeff)",
+            size = 20,
+            icon = "◆",
+            action = HOME .. "/.local/bin/hypr-pin.sh",
         })
     end
 end)

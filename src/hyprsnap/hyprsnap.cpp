@@ -10,9 +10,12 @@
 #include <hyprland/src/config/shared/actions/ConfigActions.hpp>
 #include <hyprland/src/config/shared/complex/ComplexDataTypes.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
+#include <hyprland/src/desktop/state/ViewHitTester.hpp>
+#include <hyprland/src/desktop/state/ViewState.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+#include <hyprland/src/devices/IPointer.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/helpers/math/Direction.hpp>
 #include <hyprland/src/input/Keys.hpp>
@@ -78,6 +81,8 @@ namespace {
         CHyprSignalListener renderStageListener;
         CHyprSignalListener windowOpenListener;
         CHyprSignalListener configReloadedListener;
+        CHyprSignalListener mouseButtonListener;
+        CHyprSignalListener windowActiveListener;
     };
 
     SHyprSnapState g_state;
@@ -514,6 +519,87 @@ namespace {
         g_state.dragEndedListener  = dc->m_events.ended.listen([]() { onDragEnded(); });
     }
 
+    bool boxesOverlap(const CBox& a, const CBox& b, double minPx = 16.0) {
+        const double ox = std::min(a.x + a.w, b.x + b.w) - std::max(a.x, b.x);
+        const double oy = std::min(a.y + a.h, b.y + b.h) - std::max(a.y, b.y);
+        return ox >= minPx && oy >= minPx;
+    }
+
+    void tuckOverlappingFloats(const PHLWINDOW& tiledWin) {
+        if (!tiledWin || !validMapped(tiledWin) || tiledWin->isHidden() || tiledWin->isFloating() || tiledWin->onSpecialWorkspace() || g_state.dragActive || !Desktop::windowState())
+            return;
+
+        const CBox             tiledBox = tiledWin->getFullWindowBoundingBox();
+        std::vector<PHLWINDOW> toMinimize;
+
+        for (const auto& w : Desktop::windowState()->windows()) {
+            if (!w || w == tiledWin || !validMapped(w) || w->isHidden() || !w->isFloating())
+                continue;
+            if (w->m_workspace != tiledWin->m_workspace)
+                continue;
+            if (w->m_state & Desktop::View::WINDOW_STATE_PINNED)
+                continue;
+            if (w->backend().traits().modal || w->backend().parent() == tiledWin)
+                continue;
+            if (boxesOverlap(w->getFullWindowBoundingBox(), tiledBox, 16.0))
+                toMinimize.push_back(w);
+        }
+
+        if (toMinimize.empty())
+            return;
+
+        for (const auto& w : toMinimize) {
+            (void)Config::Actions::moveToWorkspace("special:minimized", true, w);
+        }
+        (void)Config::Actions::focus(tiledWin);
+    }
+
+    void onMouseButton(const IPointer::SButtonEvent& e) {
+        if (e.state != WL_POINTER_BUTTON_STATE_PRESSED || g_state.dragActive || !g_pInputManager || !Desktop::viewState())
+            return;
+
+        if ((sc<uint8_t>(g_pInputManager->getModsFromAllKBs()) & sc<uint8_t>(Input::HL_MODIFIER_META)) != 0)
+            return;
+
+        const Vector2D   cursor = g_pInputManager->getMouseCoordsInternal();
+        const PHLMONITOR mon    = findMonitorAt(cursor);
+        if (!mon)
+            return;
+
+        Desktop::CViewHitTester hitTester(*Desktop::viewState());
+        Vector2D                localCoords;
+        PHLLS                   foundLayer = nullptr;
+        if (hitTester.layerPopupSurfaceAt(cursor, mon, &localCoords, &foundLayer) ||
+            hitTester.layerSurfaceAt(cursor, &mon->m_layerSurfaceLayers[3], &localCoords, &foundLayer) ||
+            hitTester.layerSurfaceAt(cursor, &mon->m_layerSurfaceLayers[2], &localCoords, &foundLayer))
+            return;
+
+        PHLWINDOW hitWin = hitTester.windowAt(cursor, Desktop::View::ALLOW_FLOATING | Desktop::View::RESERVED_EXTENTS | Desktop::View::INPUT_EXTENTS);
+        if (hitWin && validMapped(hitWin) && !hitWin->isFloating() && !hitWin->onSpecialWorkspace()) {
+            PHLWINDOWREF ref = hitWin;
+            g_pEventLoopManager->doLater([ref]() {
+                if (auto w = ref.lock())
+                    tuckOverlappingFloats(w);
+            });
+        }
+    }
+
+    void onWindowActive(PHLWINDOW win, Desktop::eFocusReason reason) {
+        constexpr uint32_t EXPLICIT_ACTIVATE =
+            sc<uint32_t>(Desktop::FOCUS_REASON_KEYBIND) |
+            sc<uint32_t>(Desktop::FOCUS_REASON_DISPATCH_FOCUSWINDOW) |
+            sc<uint32_t>(Desktop::FOCUS_REASON_SWITCH_TO_WINDOW_HARD) |
+            sc<uint32_t>(Desktop::FOCUS_REASON_SWITCH_TO_WINDOW_SOFT);
+
+        if (win && !win->isFloating() && !win->onSpecialWorkspace() && (sc<uint32_t>(reason) & EXPLICIT_ACTIVATE) != 0) {
+            PHLWINDOWREF ref = win;
+            g_pEventLoopManager->doLater([ref]() {
+                if (auto w = ref.lock())
+                    tuckOverlappingFloats(w);
+            });
+        }
+    }
+
 } // namespace
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() {
@@ -534,6 +620,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_state.renderStageListener    = Event::bus()->m_events.render.stage.listen([](const Event::SRenderStageEvent& e) { onRenderStage(e); });
     g_state.windowOpenListener     = Event::bus()->m_events.window.open.listen([](PHLWINDOW win) { seedReasonableFloatingSize(win); });
     g_state.configReloadedListener = Event::bus()->m_events.config.reloaded.listen([]() { connectDragListeners(); });
+    g_state.mouseButtonListener    = Event::bus()->m_events.input.mouse.button.listen([](IPointer::SButtonEvent e, Event::SCallbackInfo&) { onMouseButton(e); });
+    g_state.windowActiveListener   = Event::bus()->m_events.window.active.listen([](PHLWINDOW w, Desktop::eFocusReason r) { onWindowActive(w, r); });
 
     if (Desktop::windowState()) {
         for (const auto& win : Desktop::windowState()->windows()) {
@@ -541,7 +629,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
         }
     }
 
-    return {"hyprsnap", "Windows Aero Snap with live preview and smooth drag-tiling", "warmoder", "1.0.2"};
+    return {"hyprsnap", "Windows Aero Snap with live preview and smooth drag-tiling", "warmoder", "1.1.0"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
@@ -552,4 +640,6 @@ APICALL EXPORT void PLUGIN_EXIT() {
     g_state.renderStageListener.reset();
     g_state.windowOpenListener.reset();
     g_state.configReloadedListener.reset();
+    g_state.mouseButtonListener.reset();
+    g_state.windowActiveListener.reset();
 }

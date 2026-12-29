@@ -57,6 +57,16 @@ hl.layer_rule({ match = { namespace = "quickshell:appShelf" }, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell:appShelf" }, xray = false })
 hl.layer_rule({ match = { namespace = "quickshell:appShelf" }, ignore_alpha = 0.02 })
 
+hl.layer_rule({ match = { namespace = "quickshell:altTab" }, blur = true })
+hl.layer_rule({ match = { namespace = "quickshell:altTab" }, xray = false })
+hl.layer_rule({ match = { namespace = "quickshell:altTab" }, ignore_alpha = 0.02 })
+
+hl.layer_rule({ match = { namespace = "quickshell:snapLayouts" }, blur = true })
+hl.layer_rule({ match = { namespace = "quickshell:snapLayouts" }, xray = false })
+hl.layer_rule({ match = { namespace = "quickshell:snapLayouts" }, ignore_alpha = 0.02 })
+
+hl.layer_rule({ match = { namespace = "quickshell:desktop" }, blur = false })
+
 hl.layer_rule({ match = { namespace = "rofi" }, blur = true })
 hl.layer_rule({ match = { namespace = "rofi" }, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "rofi" }, xray = false })
