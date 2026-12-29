@@ -67,7 +67,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:desktop"
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.keyboardFocus: deskWin.renameOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: (deskWin.renameOpen || deskWin.selectedIds.length > 0 || deskWin.menuOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             color: "transparent"
 
             readonly property int cellW: 96
@@ -206,12 +206,70 @@ Scope {
                     rightMargin: 14
                 }
 
+                FocusScope {
+                    id: keyScope
+                    anchors.fill: parent
+                    focus: !deskWin.renameOpen
+
+                    Keys.onPressed: event => {
+                        if (deskWin.renameOpen) return;
+
+                        if (event.key === Qt.Key_Escape) {
+                            deskWin.menuOpen = false;
+                            deskWin.selectedIds = [];
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Delete) {
+                            const paths = deskWin.selectedRealPaths();
+                            if (paths.length > 0) {
+                                deskWin.runHelper(["trash"].concat(paths));
+                                deskWin.selectedIds = [];
+                            }
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_F2) {
+                            if (deskWin.selectedIds.length === 1) {
+                                const target = root.desktopItems.find(it => it.id === deskWin.selectedIds[0]);
+                                if (target && !target.isVirtual) {
+                                    deskWin.renameTarget = target;
+                                    renameInput.text = target.name;
+                                    deskWin.renameOpen = true;
+                                    renameInput.forceActiveFocus();
+                                    renameInput.selectAll();
+                                }
+                            }
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            for (const id of deskWin.selectedIds) {
+                                const item = root.desktopItems.find(it => it.id === id);
+                                if (item) deskWin.openItem(item);
+                            }
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_F5) {
+                            root.refresh();
+                            event.accepted = true;
+                        } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_A) {
+                            deskWin.selectedIds = root.desktopItems.map(it => it.id);
+                            event.accepted = true;
+                        } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) {
+                            const paths = deskWin.selectedRealPaths();
+                            if (paths.length > 0) {
+                                Quickshell.execDetached(["wl-copy", paths.join("\n")]);
+                            }
+                            event.accepted = true;
+                        } else if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_N) {
+                            Quickshell.execDetached(["bash", "-c", "mkdir -p \"$HOME/Desktop/New Folder $(date +%H%M%S)\""]);
+                            refreshDelay.restart();
+                            event.accepted = true;
+                        }
+                    }
+                }
+
                 MouseArea {
                     id: bgMouse
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onPressed: mouse => {
                         deskWin.menuOpen = false;
+                        keyScope.forceActiveFocus();
                         if (mouse.button === Qt.RightButton) {
                             deskWin.contextItem = null;
                             deskWin.menuX = Math.min(mouse.x + deskCanvas.x, deskWin.width - 240);
@@ -322,6 +380,7 @@ Scope {
 
                             onPressed: mouse => {
                                 deskWin.menuOpen = false;
+                                keyScope.forceActiveFocus();
                                 const pt = tile.mapToItem(deskCanvas, mouse.x, mouse.y);
                                 if (mouse.button === Qt.RightButton) {
                                     if (!tile.selected) {
