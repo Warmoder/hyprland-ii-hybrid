@@ -194,13 +194,5 @@ pcall(function()
             icon = "⊞",
             action = HOME .. "/.local/bin/hypr-snap.py tile-toggle",
         })
-        -- Pin Always-on-Top button (Subtle Blue Glass Pill)
-        hl.plugin.hyprbars.add_button({
-            bg_color = "rgba(60a5fa33)",
-            fg_color = "rgba(bfdbfeff)",
-            size = 20,
-            icon = "◆",
-            action = HOME .. "/.local/bin/hypr-pin.sh",
-        })
     end
 end)

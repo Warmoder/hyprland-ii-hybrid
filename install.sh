@@ -85,6 +85,7 @@ if (( DO_HYBRID )); then
     "$REPO_DIR/scripts/dock-launch.py" \
     "$REPO_DIR/scripts/screenshot.sh" \
     "$REPO_DIR/scripts/clear-clipboard.sh" \
+    "$REPO_DIR/scripts/desktop-icons-helper.py" \
     "$HOME/.local/bin/"
 
   echo "    Compiling hyprsnap.so and libhyprbars.so against installed Hyprland headers..."

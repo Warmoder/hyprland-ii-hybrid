@@ -391,5 +391,12 @@
   "Center clock": "Годинник по центру",
   "Open editor": "Відкрити редактор",
   "Start": "Пуск",
-  "Full": "Повний"
+  "Full": "Повний",
+  "Empty Trash": "Очистити кошик",
+  "Show Home icon": "Показувати «Домашня»",
+  "Show Trash icon": "Показувати «Кошик»",
+  "Hide Home icon": "Сховати «Домашня»",
+  "Hide Trash icon": "Сховати «Кошик»",
+  "Copy paths": "Копіювати шляхи",
+  "Move selected to Trash": "Перемістити вибране в кошик"
 }
