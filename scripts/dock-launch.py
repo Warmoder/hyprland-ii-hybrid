@@ -126,6 +126,10 @@ def main() -> None:
             stderr=subprocess.DEVNULL,
             check=False,
         )
+        if ws_name == "special:minimized":
+            tm = os.path.expanduser("~/.local/bin/hypr-tile-memory.py")
+            if os.path.isfile(tm):
+                subprocess.Popen([tm, "restore", target_addr], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
 
     launch_app(app_id)

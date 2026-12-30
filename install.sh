@@ -75,6 +75,7 @@ if (( DO_HYBRID )); then
 
   install -m 755 \
     "$REPO_DIR/scripts/hypr-snap.py" \
+    "$REPO_DIR/scripts/hypr-tile-memory.py" \
     "$REPO_DIR/scripts/hypr-minimize.sh" \
     "$REPO_DIR/scripts/hypr-titlebar-toggle.sh" \
     "$REPO_DIR/scripts/hypr-pin.sh" \

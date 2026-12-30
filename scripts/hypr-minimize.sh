@@ -11,6 +11,10 @@ read -r addr ws fs fsc < <(
 
 [[ -z "$addr" || "$ws" == "special:minimized" ]] && exit 0
 
+if [[ -x "$HOME/.local/bin/hypr-tile-memory.py" ]]; then
+  "$HOME/.local/bin/hypr-tile-memory.py" save "$addr" >/dev/null 2>&1 || true
+fi
+
 if (( fs != 0 || fsc != 0 )); then
   hyprctl --batch \
     "dispatch hl.dsp.window.fullscreen_state({ internal = 0, client = 0, action = \"set\", window = \"address:${addr}\" }) ; dispatch hl.dsp.window.move({ workspace = \"special:minimized\", follow = false, window = \"address:${addr}\" })" \

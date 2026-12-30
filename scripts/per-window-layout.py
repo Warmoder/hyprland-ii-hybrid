@@ -139,6 +139,9 @@ def restore_if_minimized(ctrl_sock_path, addr_hex):
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    tm = Path.home() / ".local/bin/hypr-tile-memory.py"
+    if tm.is_file():
+        subprocess.Popen([str(tm), "restore", full_addr], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def get_initial_state():

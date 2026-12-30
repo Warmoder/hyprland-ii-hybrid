@@ -21,6 +21,9 @@ if (( ${#visible_addrs[@]} > 0 )); then
   printf '%s\n' "${visible_addrs[@]}" | jq -R . | jq -s . > "$state_file"
   cmds=()
   for addr in "${visible_addrs[@]}"; do
+    if [[ -x "$HOME/.local/bin/hypr-tile-memory.py" ]]; then
+      "$HOME/.local/bin/hypr-tile-memory.py" save "$addr" >/dev/null 2>&1 || true
+    fi
     cmds+=("dispatch hl.dsp.window.fullscreen_state({ internal = 0, client = 0, action = \"set\", window = \"address:${addr}\" })")
     cmds+=("dispatch hl.dsp.window.move({ workspace = \"special:minimized\", follow = false, window = \"address:${addr}\" })")
   done
@@ -41,5 +44,10 @@ if [[ -f "$state_file" ]]; then
   rm -f "$state_file"
   if (( ${#cmds[@]} > 0 )); then
     printf '%s ; ' "${cmds[@]}" | sed 's/ ; $//' | xargs -0 -I{} hyprctl --batch "{}" >/dev/null
+    if [[ -x "$HOME/.local/bin/hypr-tile-memory.py" ]]; then
+      for addr in "${saved_addrs[@]}"; do
+        "$HOME/.local/bin/hypr-tile-memory.py" restore "$addr" >/dev/null 2>&1 || true
+      done
+    fi
   fi
 fi
