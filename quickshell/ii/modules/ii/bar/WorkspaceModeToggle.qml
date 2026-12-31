@@ -49,6 +49,13 @@ BarGroup {
                 onExited: btn.refreshMode()
             }
 
+            IpcHandler {
+                target: "wsMode"
+                function refresh(): void {
+                    btn.refreshMode();
+                }
+            }
+
             implicitWidth: row.implicitWidth + 14
             implicitHeight: Appearance.sizes.baseBarHeight - 8
             buttonRadius: Appearance.rounding.full

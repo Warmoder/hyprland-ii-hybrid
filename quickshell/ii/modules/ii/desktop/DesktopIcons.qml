@@ -29,8 +29,11 @@ Scope {
         interval: 8000
         running: true
         repeat: true
-        onTriggered: root.refresh()
+        onTriggered: {
+            if (!root.anyInteractionActive) root.refresh();
+        }
     }
+    property bool anyInteractionActive: false
 
     Process {
         id: listProc
@@ -131,6 +134,10 @@ Scope {
                 refreshDelay.restart();
             }
 
+            onSelectingChanged: root.anyInteractionActive = selecting || dragging || renameOpen
+            onDraggingChanged: root.anyInteractionActive = selecting || dragging || renameOpen
+            onRenameOpenChanged: root.anyInteractionActive = selecting || dragging || renameOpen
+
             function finishDrag(dropX, dropY) {
                 const dragged = root.desktopItems.filter(it => isSelected(it.id));
                 if (dragged.length === 0) return;
@@ -143,11 +150,14 @@ Scope {
                     if (dropX >= tx && dropX <= tx + cellW && dropY >= ty && dropY <= ty + cellH) {
                         const realPaths = selectedRealPaths();
                         if (realPaths.length > 0) {
+                            const removedPaths = new Set(realPaths);
                             if (target.isTrash) {
+                                root.desktopItems = root.desktopItems.filter(it => !removedPaths.has(it.path));
                                 runHelper(["trash"].concat(realPaths));
                                 selectedIds = [];
                                 return;
                             } else if (target.isDir) {
+                                root.desktopItems = root.desktopItems.filter(it => !removedPaths.has(it.path));
                                 runHelper(["move-into", target.path].concat(realPaths));
                                 selectedIds = [];
                                 return;
@@ -192,7 +202,18 @@ Scope {
                     updates[it.id] = [nc, nr];
                 }
 
-                runHelper(["save-positions", JSON.stringify(updates)]);
+                // Optimistically update in-memory grid coordinates immediately (eliminates snap-back flicker)
+                root.desktopItems = root.desktopItems.map(it => {
+                    if (updates[it.id]) {
+                        return Object.assign({}, it, { col: updates[it.id][0], row: updates[it.id][1] });
+                    }
+                    return it;
+                });
+
+                const escaped = ["save-positions", JSON.stringify(updates)]
+                    .map(a => "'" + String(a).replace(/'/g, "'\\''") + "'")
+                    .join(" ");
+                Quickshell.execDetached(["bash", "-c", `"$HOME/.local/bin/desktop-icons-helper.py" ${escaped}`]);
             }
 
             // Full-screen background area for marquee selection & empty desktop right-click

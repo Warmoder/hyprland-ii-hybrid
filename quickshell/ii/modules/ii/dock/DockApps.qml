@@ -273,15 +273,18 @@ Item {
             } else if (actionId === "right") {
                 TaskbarApps.movePin(targetAppId, 1);
             } else if (actionId === "minimize") {
-                const cmds = [];
+                const saveCmds = [];
+                const moveCmds = [];
                 for (const tl of targetToplevels) {
                     const addr = tl?.HyprlandToplevel?.address;
                     if (addr) {
-                        cmds.push(`dispatch hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:0x${addr}" })`);
+                        saveCmds.push(`"$HOME/.local/bin/hypr-tile-memory.py" save 0x${addr} >/dev/null 2>&1 || true`);
+                        moveCmds.push(`dispatch hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:0x${addr}" })`);
                     }
                 }
-                if (cmds.length > 0) {
-                    Quickshell.execDetached(["hyprctl", "--batch", cmds.join(" ; ")]);
+                if (moveCmds.length > 0) {
+                    const batch = moveCmds.join(" ; ").replace(/'/g, "'\\''");
+                    Quickshell.execDetached(["bash", "-c", `${saveCmds.join(" ; ")} ; hyprctl --batch '${batch}'`]);
                 }
             } else if (actionId === "close") {
                 for (const tl of targetToplevels) {

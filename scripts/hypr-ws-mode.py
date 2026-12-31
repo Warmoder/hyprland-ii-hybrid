@@ -156,6 +156,11 @@ def main() -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        subprocess.Popen(
+            ["qs", "-c", "ii", "ipc", "call", "wsMode", "refresh"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         print(nxt)
         return
 
